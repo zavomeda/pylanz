@@ -1,165 +1,284 @@
+
 <div align="center">
 
-<!-- Banner y título con la paleta exacta de PyLanz: Negro (#0a0a0b), Gris (#1a1b1e) y Celeste Oscuro (#1f8fb0) -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0a0a0b,55:164f61,100:1f8fb0&height=180&section=header&text=PyLanz&fontSize=56&fontColor=d9dbde&fontAlignY=38&desc=Accesos%20directos%20nativos%20(.lnk%20%7C%20.desktop)%20para%20Python&descSize=16&descAlignY=62&descColor=2aa3c7" width="100%" alt="PyLanz Banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0a0a0b,55:164f61,100:1f8fb0&height=165&section=header&text=PyLanz&fontSize=54&fontColor=d9dbde&fontAlignY=38&desc=Lanzadores%20nativos%20para%20aplicaciones%20Python&descSize=15&descAlignY=62&descColor=2aa3c7" width="100%" alt="PyLanz"/>
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-1f8fb0?style=for-the-badge&logo=python&logoColor=d9dbde&labelColor=121315)](https://www.python.org/)
-[![Plataformas](https://img.shields.io/badge/Plataformas-Windows%20%7C%20Linux-1f8fb0?style=for-the-badge&labelColor=121315)](#compatibilidad-y-requisitos)
-[![Dependencias](https://img.shields.io/badge/Dependencias-Cero%20(Stdlib)-1f8fb0?style=for-the-badge&labelColor=121315)](#arquitectura-y-filosofía)
-[![Licencia](https://img.shields.io/badge/Licencia-MIT-164f61?style=for-the-badge&labelColor=121315)](LICENCIA)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-1f8fb0?style=for-the-badge&logo=python&logoColor=white&labelColor=121315)](https://www.python.org/)
+[![Plataformas](https://img.shields.io/badge/Plataformas-Windows%20%7C%20Linux-1f8fb0?style=for-the-badge&labelColor=121315)](#compatibilidad)
+[![Dependencias](https://img.shields.io/badge/Dependencias-Biblioteca%20est%C3%A1ndar-1f8fb0?style=for-the-badge&labelColor=121315)](#requisitos)
+[![Licencia](https://img.shields.io/badge/Licencia-MIT-164f61?style=for-the-badge&labelColor=121315)](LICENSE)
 
-**Un único archivo autocontenido (`Pylanz/pylanz.py`) con interfaz gráfica en Tkinter y modo CLI.**
+**Lanzadores nativos de escritorio para aplicaciones Python.**
 
-[Características](#características) •
-[Arquitectura](#arquitectura-y-filosofía) •
-[Requisitos](#compatibilidad-y-requisitos) •
-[Uso GUI](#modo-interfaz-gráfica-gui) •
-[Uso CLI](#modo-consola-cli) •
-[Argumentos](#referencia-de-argumentos)
+Un administrador ligero, independiente y multiplataforma de lanzadores.
 
 </div>
 
 ---
 
+# PyLanz
+
+PyLanz es una utilidad ligera desarrollada en Python para crear, administrar y eliminar accesos directos nativos de aplicaciones en Windows y Linux.
+
+Proporciona una interfaz gráfica (GUI) y una interfaz de línea de comandos (CLI), que permiten ejecutar aplicaciones Python directamente desde el escritorio o el menú de aplicaciones sin necesidad de compilarlas en archivos ejecutables.
+
+**Arquitectura de un solo archivo. Dependencias mínimas. Integración nativa.**
+
+## Contenido
+
+- [Características](#características)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Archivos generados](#archivos-generados)
+- [Configuración](#configuración)
+- [Compatibilidad](#compatibilidad)
+- [Seguridad y confiabilidad](#seguridad-y-confiabilidad)
+- [Arquitectura](#arquitectura)
+- [Limitaciones](#limitaciones)
+- [Buenas prácticas](#buenas-prácticas)
+
 ## Características
 
-* **Portabilidad total:** Todo el motor (interfaz gráfica, modo consola, diagnóstico AST y generación de íconos) vive dentro de `Pylanz/pylanz.py`. No requiere conexión a Internet ni paquetes externos obligatorios.
-* **Nativo en Windows y Linux:**
-  * **Windows:** Crea accesos directos `.lnk` mediante PowerShell y `WScript.Shell`, localiza el Escritorio real con la API `SHGetKnownFolderPath` (compatible con carpetas redirigidas a OneDrive y cualquier idioma) y ejecuta tu aplicación usando `pythonw.exe` para evitar ventanas de consola en segundo plano.
-  * **Linux:** Genera lanzadores `.desktop` cumpliendo la especificación XDG en `~/.local/share/applications/` y en el Escritorio, asigna permisos de ejecución con `chmod +x`, registra confianza en GNOME mediante `gio` (`metadata::trusted`) y firma cada lanzador con `X-PyLanz-ID` para no sobrescribir ni borrar accesos directos ajenos.
-* **Doble flujo de trabajo:** Incluye una interfaz oscura con vista previa en tiempo real del Escritorio y del Menú de Aplicaciones, además de un modo consola (`--cli`) pensado para scripts de instalación y despliegue.
-* **Generación de íconos sin dependencias:** Codifica imágenes PNG RGBA y archivos `.ico` desde cero usando únicamente la biblioteca estándar (`struct` y `zlib`). Si tienes `Pillow` instalado, redimensiona y centra archivos `.jpg`, `.bmp` o `.ico`, o genera un ícono automático con la inicial de tu aplicación.
-* **Diagnóstico preventivo del entorno:** Analiza el árbol sintáctico (AST) de tu script para detectar `Tkinter`, `PyQt5`, `PyQt6`, `PySide2` o `PySide6`, verificando que existan en el intérprete elegido (incluidos los plugins XCB/Wayland en Linux) antes de crear el acceso directo.
+- **Arquitectura independiente:** Se distribuye como un único script de Python, sin necesidad de un proceso de instalación complejo.
+- **Accesos directos nativos:** Crea accesos directos `.lnk` en Windows y lanzadores `.desktop` en Linux.
+- **Ejecución directa:** Ejecuta la aplicación original `.py` o `.pyw` sin compilar su código fuente.
+- **Compatibilidad multiplataforma:** Diseñado para entornos Windows y Linux.
+- **Entornos virtuales:** Admite intérpretes de Python personalizados mediante `--python`.
+- **Almacenamiento aislado:** Mantiene la configuración, los iconos y los archivos internos dentro de `PL_data/`.
+- **Interfaz gráfica:** Incluye una interfaz Tkinter con vista previa de iconos y administración de lanzadores.
+- **Interfaz de línea de comandos:** Permite crear y eliminar lanzadores mediante operaciones automatizadas.
+- **Procesamiento de imágenes opcional:** Utiliza Pillow para admitir formatos de imagen adicionales y generar iconos.
+- **Sin dependencias externas obligatorias:** La funcionalidad principal utiliza la biblioteca estándar de Python.
 
----
+## Requisitos
 
-## Arquitectura y filosofía
+### Requisitos mínimos
 
-PyLanz mantiene limpio el directorio de tu proyecto. Todo lo que genera se aísla dentro de una única carpeta `PL_data/` junto a tu aplicación:
+| Componente | Requisito |
+|---|---|
+| Python | 3.8 o superior |
+| Sistema operativo | Windows o Linux |
+| Interfaz gráfica | Tkinter |
+| Almacenamiento | Permisos de escritura en el directorio del proyecto |
+| Escritorio Linux | Entorno compatible con XDG |
 
-```text
-mi_proyecto/
-├── APP.py                    # Tu aplicación Python (.py o .pyw)
-├── pylanz.py                 # Script único de PyLanz
-└── PL_data/                  # Creada automáticamente (y eliminada por completo con --remove)
-    ├── pylanz.json           # Preferencias, historial de registro y nombre activo del lanzador
-    ├── icon.png              # Ícono normalizado a 256×256 px
-    ├── icon.ico              # Ícono multi-resolución (solo en Windows)
-    └── Mi App.lnk/.desktop   # Copia local de respaldo del acceso directo
+### Dependencias opcionales
+
+**Tkinter**
+
+Necesario únicamente para utilizar la interfaz gráfica.
+
+Ubuntu / Debian:
+
+```bash
+sudo apt update
+sudo apt install python3-tk
 ```
 
-> **Limpieza atómica:** Al ejecutar `--remove` o pulsar **Eliminar** en la ventana, PyLanz borra los accesos directos del Escritorio, la entrada del menú de aplicaciones y toda la carpeta `PL_data/`, dejando intacto tu código fuente.
+**Pillow**
 
----
+Permite utilizar formatos de imagen adicionales y funciones de procesamiento de imágenes.
 
-## Compatibilidad y requisitos
+```bash
+pip install Pillow
+```
 
-| Componente | Requisito | Detalles |
-| :--- | :--- | :--- |
-| **Python** | `3.8` o superior | Compatible con entornos virtuales (`venv`, `conda`) mediante `--python`. |
-| **Interfaz Gráfica** | `tkinter` *(estándar)* | En Debian/Ubuntu: `sudo apt install python3-tk`. El modo `--cli` no requiere Tkinter. |
-| **Íconos avanzados** | `Pillow` *(opcional)* | `pip install Pillow` añade soporte para `.jpg`, `.bmp` e íconos con inicial. |
-| **Sistemas Operativos** | `Windows` y `Linux` | Windows usa PowerShell + COM; Linux usa estándares XDG (`xdg-user-dir`, `gio`). |
-
----
+Sin Pillow, PyLanz conserva su funcionalidad principal y utiliza sus capacidades nativas para generar iconos.
 
 ## Instalación
 
-Clona el repositorio o copia únicamente el archivo `Pylanz/pylanz.py` dentro de la carpeta raíz de tu aplicación:
+PyLanz no requiere una instalación convencional.
+
+Coloca `pylanz.py` dentro del directorio raíz de tu aplicación:
+
+```text
+my_project/
+│
+├── app.py
+├── pylanz.py
+│
+└── ...
+```
+
+Ejecuta el archivo con:
 
 ```bash
-git clone [https://github.com/tu-usuario/Pylanz.git](https://github.com/tu-usuario/Pylanz.git)
-cd Pylanz
+python pylanz.py
 ```
 
----
+## Uso
 
-## Modo Interfaz Gráfica (GUI)
+### 1. Interfaz gráfica (GUI)
 
-Ejecuta el script sin argumentos para abrir la ventana principal:
-
-* **En Windows:**
-  ```powershell
-  python Pylanz\pylanz.py
-  ```
-* **En Linux:**
-  ```bash
-  python3 Pylanz/pylanz.py
-  ```
-
-### Flujo en la ventana principal
-1. **Nombre visible:** Define el título que aparecerá bajo el ícono en el Escritorio y en el menú de aplicaciones.
-2. **Aplicación (`.py`):** Si existe `APP.py` o `app.py` junto a `pylanz.py`, se detecta automáticamente; de lo contrario, selecciónalo con el botón `···`.
-3. **Ícono (opcional):** Elige una imagen (`.png`, `.jpg`, `.bmp`, `.ico`) o déjalo vacío para generar el ícono automático.
-4. **Vista previa y creación:** Revisa el resultado en el panel **Versión Final** y haz clic en **Crear lanzador**.
-
-> **Nota para Linux (GNOME / Ubuntu):** Si el acceso directo en el Escritorio aparece inicialmente como un archivo de texto, haz clic derecho sobre él y selecciona **Permitir lanzar** (*Allow Launching*).
-
----
-
-## Modo Consola (CLI)
-
-Ideal para automatizar instalaciones o crear lanzadores sin abrir ventanas gráficas.
-
-### 1. Crear un acceso directo
-
-* **Windows (PowerShell / CMD):**
-  ```powershell
-  python Pylanz\pylanz.py --cli --app "C:\Proyectos\MiApp\main.py" --name "Mi App" --icon "C:\Proyectos\MiApp\logo.png"
-  ```
-* **Linux (Bash / Zsh):**
-  ```bash
-  python3 Pylanz/pylanz.py --cli --app ./mi_app/main.py --name "Mi App" --icon ./mi_app/logo.png
-  ```
-
-### 2. Usar un entorno virtual (`venv` / `conda`)
-
-Indica la ruta exacta del intérprete con `--python` para que el lanzador ejecute tu aplicación con sus dependencias instaladas:
-
-* **Windows:**
-  ```powershell
-  python Pylanz\pylanz.py --cli --app .\app.py --name "Mi App" --python ".\.venv\Scripts\python.exe"
-  ```
-* **Linux:**
-  ```bash
-  python3 Pylanz/pylanz.py --cli --app ./app.py --name "Mi App" --python "./.venv/bin/python"
-  ```
-
-### 3. Eliminar accesos directos y limpiar `PL_data`
+Ejecuta PyLanz sin argumentos adicionales:
 
 ```bash
-python3 Pylanz/pylanz.py --remove --app ./mi_app/main.py --name "Mi App"
+python pylanz.py
 ```
 
----
+La interfaz gráfica permite:
 
-## Referencia de argumentos
+1. **Nombre de la aplicación:** Define el nombre que se mostrará en el acceso directo.
+2. **Aplicación de destino:** Selecciona el script de Python (`.py` o `.pyw`).
+3. **Icono personalizado:** Selecciona una imagen o utiliza un icono generado automáticamente.
+4. **Vista previa:** Comprueba la apariencia final del lanzador.
+5. **Crear lanzador:** Genera el acceso directo nativo.
+6. **Eliminar lanzador:** Elimina los accesos directos administrados por PyLanz y limpia los datos asociados.
 
-| Argumento | Descripción |
-| :--- | :--- |
-| `--cli` | Ejecuta PyLanz en modo consola sin abrir la interfaz gráfica. |
-| `--remove` | Elimina los accesos directos creados y la carpeta `PL_data` (implica `--cli`). |
-| `--app ARCHIVO.py` | Ruta al script Python (`.py` o `.pyw`) que ejecutará el acceso directo. |
-| `--name NOMBRE` | Nombre visible del lanzador en el Escritorio y menú de aplicaciones. |
-| `--icon IMAGEN` | Ruta a la imagen para el ícono (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.ico`). |
-| `--python INTERPRETE` | Ruta al ejecutable de Python con el que se iniciará la aplicación. |
-| `--version` | Muestra la versión instalada (`PyLanz 1.0.0`) y finaliza. |
-| `-h`, `--help` | Muestra la ayuda completa en terminal. |
+### 2. Interfaz de línea de comandos (CLI)
 
----
+La CLI está diseñada para automatizaciones y entornos en los que no se requiere una interfaz gráfica.
 
-## Personalización como plantilla
+| Operación | Comando |
+|---|---|
+| Crear lanzador | `python pylanz.py --cli --app app.py --name "My App"` |
+| Icono personalizado | `python pylanz.py --cli --app app.py --name "My App" --icon logo.png` |
+| Intérprete personalizado | `python pylanz.py --cli --app app.py --name "My App" --python /path/to/venv/bin/python` |
+| Eliminar lanzador | `python pylanz.py --remove --app app.py --name "My App"` |
+| Mostrar versión | `python pylanz.py --version` |
 
-Si distribuyes `pylanz.py` dentro de tu propio repositorio, puedes editar las constantes de la cabecera del archivo para adaptar los valores iniciales:
+**Nota:** La ruta del intérprete debe apuntar al ejecutable de Python destinado a ejecutar la aplicación.
 
-```python
-APP_NAMES = ("APP.py", "app.py")        # Archivos detectados automáticamente junto a pylanz.py
-DEFAULT_APP_NAME = "Paint Node"         # Nombre visible por defecto
-DESKTOP_CATEGORIES = "Utility;"         # Categoría XDG en el menú de Linux
+## Archivos generados
+
+PyLanz organiza sus recursos internos dentro de `PL_data/`, manteniendo limpio el directorio del proyecto.
+
+```text
+my_project/
+│
+├── app.py
+├── pylanz.py
+│
+└── PL_data/
+    ├── pylanz.json
+    ├── icon.png
+    ├── icon.ico
+    └── My App.lnk
 ```
 
-> **Importante:** Si mueves la carpeta del proyecto a otra ubicación después de crear el acceso directo, vuelve a ejecutar PyLanz y pulsa **Crear lanzador** para actualizar las rutas internas.
+| Archivo | Función |
+|---|---|
+| `pylanz.json` | Configuración persistente, historial y estado de la aplicación. |
+| `icon.png` | Icono normalizado de la aplicación. |
+| `icon.ico` | Recurso de icono para Windows. |
+| `.lnk` | Copia de respaldo del acceso directo de Windows. |
+
+En Linux, los lanzadores nativos `.desktop` se generan en las ubicaciones correspondientes del escritorio y del menú de aplicaciones.
+
+## Configuración
+
+PyLanz proporciona constantes editables cerca del inicio de su archivo fuente.
+
+| Constante | Descripción |
+|---|---|
+| `APP_NAMES` | Nombres de los scripts detectados automáticamente. |
+| `DEFAULT_APP_NAME` | Nombre predeterminado de la aplicación. |
+| `DESKTOP_CATEGORIES` | Categorías del menú de aplicaciones de Linux. |
+| Variables del tema | Colores de la interfaz gráfica. |
+
+La identidad visual predeterminada utiliza:
+
+| Color | Código hexadecimal | Función |
+|---|---|---|
+| Negro | `#0a0a0b` | Fondo principal |
+| Gris | `#1a1b1e` | Superficies secundarias |
+| Cian oscuro | `#1f8fb0` | Acentos e interacción |
+| Gris claro | `#d9dbde` | Texto y contraste |
+
+### Empaquetado opcional como ejecutable
+
+PyLanz puede empaquetarse opcionalmente mediante PyInstaller:
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed pylanz.py
+```
+
+La aplicación detecta su entorno de ejecución empaquetado mediante `FROZEN`.
+
+## Compatibilidad
+
+| Característica | Windows | Linux |
+|---|:---:|:---:|
+| Accesos directos nativos | `.lnk` | `.desktop` |
+| Integración con el escritorio | Sí | Sí |
+| Menú de aplicaciones | Sí | Sí |
+| Iconos personalizados | Sí | Sí |
+| Entornos virtuales | Sí | Sí |
+| Interfaz gráfica | Tkinter | Tkinter |
+| Interfaz de línea de comandos | Sí | Sí |
+
+**Integración con Windows**
+
+- Utiliza `WScript.Shell` para crear accesos directos.
+- Detecta la ubicación real del Escritorio.
+- Admite `pythonw.exe` para aplicaciones gráficas.
+- Actualiza la caché de iconos del sistema.
+
+**Integración con Linux**
+
+- Utiliza las convenciones de directorios XDG.
+- Genera entradas `.desktop` nativas.
+- Aplica permisos de ejecución.
+- Admite la integración de confianza de entradas de escritorio cuando está disponible.
+- Actualiza los menús de aplicaciones cuando existen las utilidades necesarias.
+
+## Seguridad y confiabilidad
+
+PyLanz sigue un enfoque conservador al interactuar con el sistema de archivos y el sistema operativo.
+
+Sus mecanismos de protección documentados incluyen:
+
+1. **Validación del destino:** Solo acepta archivos `.py` y `.pyw` existentes.
+2. **Protección frente a enlaces simbólicos:** Rechaza un directorio `PL_data/` que sea en sí mismo un enlace simbólico.
+3. **Escritura atómica de configuración:** Utiliza archivos temporales, `flush()`, `os.fsync()` y `os.replace()` para reducir el riesgo de corrupción de la configuración.
+4. **Verificación de propiedad en Linux:** Utiliza el identificador `X-PyLanz-ID` para distinguir sus propios lanzadores de otras entradas de escritorio.
+5. **Almacenamiento aislado:** Mantiene los recursos internos dentro de su directorio de datos dedicado.
+6. **Operación no destructiva:** No modifica intencionalmente el código fuente de la aplicación original.
+
+## Arquitectura
+
+PyLanz sigue una arquitectura interna modular, manteniendo una distribución de un solo archivo.
+
+| Módulo | Responsabilidad |
+|---|---|
+| Configuración | `Config`, `load_settings`, `save_settings`: configuración persistente, rutas e identificadores. |
+| Motor de iconos | `make_icons`: procesamiento de imágenes y generación nativa de PNG/ICO. |
+| Backend de Windows | `create_windows`, `remove_windows`: accesos directos nativos de Windows. |
+| Backend de Linux | `create_linux`, `remove_linux`: integración con el escritorio XDG. |
+| GUI | `LanzadorGUI`: interfaz Tkinter e interacciones del usuario. |
+| CLI | Procesamiento de argumentos y ejecución de comandos. |
+
+La interfaz gráfica delega las operaciones en segundo plano a hilos de trabajo y utiliza `queue.Queue` y `root.after` para la comunicación con el hilo principal de Tkinter.
+
+## Limitaciones
+
+PyLanz está diseñado específicamente para administrar accesos directos nativos de aplicaciones.
+
+No realiza las siguientes operaciones:
+
+- Compilar código fuente Python en archivos binarios `.exe`.
+- Empaquetar dependencias de terceros.
+- Instalar paquetes de Python automáticamente.
+- Modificar accesos directos del sistema que no administra.
+- Admitir macOS.
+- Actualizar automáticamente las rutas de los accesos directos después de mover el directorio de un proyecto.
+- Reemplazar herramientas de administración de entornos virtuales o dependencias.
+
+## Buenas prácticas
+
+- **Utiliza entornos virtuales:** Especifica el intérprete correspondiente mediante `--python` cuando tu aplicación requiera paquetes externos.
+- **Mantén estables las rutas del proyecto:** Si mueves tu aplicación, vuelve a crear su lanzador.
+- **Utiliza `.pyw` cuando corresponda:** En Windows, esta extensión es útil para aplicaciones gráficas que deben ejecutarse sin mostrar una consola.
+- **Mantén copias de seguridad:** Conserva el código fuente de tu aplicación y los archivos de configuración importantes.
+- **Comprueba los permisos:** Asegúrate de que PyLanz tenga los permisos necesarios para crear o actualizar accesos directos.
+---
 
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1f8fb0,45:164f61,100:0a0a0b&height=90&section=footer" width="100%" alt="PyLanz Footer"/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1f8fb0,45:164f61,100:0a0a0b&height=90&section=footer" width="100%" alt="Pie de página de PyLanz"/>
+
+**PyLanz - Zavomeda**
+
 </div>
