@@ -1,0 +1,42 @@
+
+# ============================================================
+# PyLanz - Dependencias
+# Lanzador nativo de aplicaciones Python para Windows y Linux
+# ============================================================
+
+# ------------------------------------------------------------
+# DEPENDENCIAS OPCIONALES
+# ------------------------------------------------------------
+
+# Procesamiento de imágenes y generación de iconos.
+# PyLanz puede funcionar sin esta biblioteca.
+Pillow>=9.0
+
+# ------------------------------------------------------------
+# DEPENDENCIAS INCLUIDAS EN PYTHON
+# ------------------------------------------------------------
+
+# argparse     - Gestión de argumentos CLI.
+# ast          - Análisis de imports de aplicaciones.
+# pathlib      - Gestión de rutas.
+# subprocess   - Ejecución de procesos.
+# tkinter      - Interfaz gráfica (GUI).
+# queue        - Comunicación entre hilos.
+# threading    - Ejecución de tareas en segundo plano.
+# json         - Gestión de configuración.
+# os           - Operaciones del sistema.
+# sys          - Información del intérprete.
+# shutil       - Operaciones con archivos.
+# tempfile     - Archivos temporales.
+
+# NOTA:
+# Las bibliotecas estándar no necesitan instalarse mediante pip.
+# Tkinter puede requerir instalación desde el gestor de paquetes
+# del sistema operativo Linux.
+
+# ------------------------------------------------------------
+# FRAMEWORKS EXTERNOS
+# ------------------------------------------------------------
+
+# PyQt5, PyQt6, PySide2 y PySide6 NO son dependencias de PyLanz.
+# Se utilizan únicamente para diagnosticar aplicaciones externas.
